@@ -1,0 +1,130 @@
+spring:
+  application:
+    name: gym-management-saas
+
+  # ============================================================
+  # DATABASE — H2 In-Memory (dev/test mode)
+  # To switch to PostgreSQL: comment the H2 block below,
+  # uncomment the PostgreSQL block, and re-enable Flyway.
+  # ============================================================
+  datasource:
+    url: jdbc:h2:mem:gymdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=MySQL;NON_KEYWORDS=VALUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+
+  # -- PostgreSQL (production) -- uncomment this block when DB is ready
+  #datasource:
+  #  url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:gymdb}
+  #  username: ${DB_USER:postgres}
+  #  password: ${DB_PASS:postgres}
+  #  driver-class-name: org.postgresql.Driver
+  #  hikari:
+  #    maximum-pool-size: 20
+  #    minimum-idle: 5
+  #    connection-timeout: 30000
+  #    pool-name: GymHikariPool
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop    # Auto-create schema from entities (H2 dev mode)
+    show-sql: true             # Useful for debugging during dev
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        format_sql: true
+        jdbc:
+          batch_size: 25
+        order_inserts: true
+        order_updates: true
+
+  # H2 console — accessible at http://localhost:8080/h2-console
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false
+
+  # ============================================================
+  # FLYWAY — disabled for H2 (schema created by Hibernate ddl-auto)
+  # Re-enable when switching to PostgreSQL
+  # ============================================================
+  flyway:
+    enabled: false
+  # flyway:
+  #   enabled: true
+  #   locations: classpath:db/migration
+  #   baseline-on-migrate: true
+
+  # ============================================================
+  # REDIS — disabled for local dev (using no-op cache)
+  # Uncomment and configure when Redis is available
+  # ============================================================
+  cache:
+    type: none    # Change to 'redis' when Redis is available
+
+  # -- Redis config (uncomment when Redis is ready) --
+  #data:
+  #  redis:
+  #    host: ${REDIS_HOST:localhost}
+  #    port: ${REDIS_PORT:6379}
+  #    password: ${REDIS_PASS:}
+  #    timeout: 2000ms
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:MyVeryLongAndSecureSecretKeyForGymSaasApplicationThatIsAtLeast512BitsLong12345ExtraCharsNeeded}
+  access-token-expiry-ms: ${JWT_ACCESS_EXPIRY:900000}       # 15 minutes
+  refresh-token-expiry-ms: ${JWT_REFRESH_EXPIRY:604800000}  # 7 days
+
+# Server
+server:
+  port: ${SERVER_PORT:8085}
+  compression:
+    enabled: true
+    mime-types: application/json,text/plain
+    min-response-size: 1024
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,h2-console
+  endpoint:
+    health:
+      show-details: always
+
+# SpringDoc / Swagger
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+    disable-swagger-default-url: true
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.gymsaas: DEBUG
+    org.springframework.security: WARN
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%X{requestId:-}] [gym:%X{gymId:-}] %-5level %logger{30} - %msg%n"
+
+# Application specific
+app:
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:4200}
+  scheduler:
+    expiry-reminder-days: 7
+    daily-report-cron: "0 0 7 * * ?"
+    expiry-check-cron: "0 0 8 * * ?"

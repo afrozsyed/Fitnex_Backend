@@ -1,0 +1,11 @@
+package com.gymsaas.audit.enums;
+
+public enum AuditAction {
+    CREATE,
+    UPDATE,
+    DELETE,
+    LOGIN,
+    LOGOUT,
+    ACCESS,
+    EXPORT
+}
